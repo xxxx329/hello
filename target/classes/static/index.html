@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>欢迎回来 · 后台登录</title>
+<style>
+    :root {
+        --yellow: #ffd100;
+        --yellow-deep: #ffc400;
+        --yellow-soft: #fff8dd;
+        --ink: #1f2329;
+        --gray: #8a919c;
+        --line: #e8edf5;
+        --field: #eff3fb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+        color: var(--ink);
+        background: #fff;
+        min-height: 100vh;
+        display: flex;
+    }
+
+    /* ---------- 左侧黄色装饰 ---------- */
+    .visual {
+        width: 300px;
+        flex: 0 0 300px;
+        min-height: 100vh;
+        background: var(--yellow);
+        position: relative;
+        overflow: hidden;
+    }
+    .visual::before {
+        content: "";
+        position: absolute;
+        width: 320px; height: 320px;
+        border-radius: 50%;
+        background: #ffdc4d;
+        left: -150px; top: -110px;
+    }
+    .visual::after {
+        content: "";
+        position: absolute;
+        width: 380px; height: 380px;
+        border-radius: 50%;
+        background: #ffdb42;
+        left: -170px; bottom: -160px;
+    }
+
+    /* ---------- 右侧表单区 ---------- */
+    .panel {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 48px 24px;
+        position: relative;
+    }
+    .switch {
+        position: absolute;
+        top: 22px; right: 26px;
+        display: flex;
+        gap: 2px;
+        background: #f4f5f7;
+        padding: 3px;
+        border-radius: 8px;
+    }
+    .switch button {
+        border: 0;
+        background: transparent;
+        font-size: 12px;
+        color: #71787f;
+        padding: 5px 11px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-family: inherit;
+    }
+    .switch button.on {
+        background: #fff;
+        color: #1f2329;
+        font-weight: 600;
+        box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    }
+
+    .form-wrap { width: 100%; max-width: 356px; }
+    h1 { font-size: 22px; font-weight: 700; letter-spacing: .5px; }
+    .sub { margin: 7px 0 26px; font-size: 12px; color: var(--gray); }
+
+    label { display: block; font-size: 12px; color: #5c636b; margin-bottom: 7px; }
+    .field { position: relative; margin-bottom: 17px; }
+    .field input {
+        width: 100%;
+        height: 38px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: var(--field);
+        padding: 0 40px 0 36px;
+        font-size: 13px;
+        color: var(--ink);
+        outline: none;
+        transition: .18s;
+        font-family: inherit;
+    }
+    .field input:focus {
+        background: #fff;
+        border-color: #ffd100;
+        box-shadow: 0 0 0 3px rgba(255,209,0,.18);
+    }
+    .field .icon {
+        position: absolute;
+        left: 12px; top: 50%;
+        transform: translateY(-50%);
+        width: 15px; height: 15px;
+        opacity: .55;
+        pointer-events: none;
+    }
+    .field .tail {
+        position: absolute;
+        right: 11px; top: 50%;
+        transform: translateY(-50%);
+        font-size: 12px;
+        color: #8a919c;
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+        font-family: inherit;
+        padding: 2px;
+    }
+    .field .tail:hover { color: #1f2329; }
+
+    .between {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: -3px 0 22px;
+        font-size: 12px;
+        color: #5c636b;
+    }
+    .remember { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+    .remember input { display: none; }
+    .box {
+        width: 14px; height: 14px;
+        border: 1px solid #ccd2da;
+        border-radius: 3px;
+        background: #fff;
+        position: relative;
+    }
+    .remember input:checked + .box { background: var(--yellow); border-color: var(--yellow); }
+    .remember input:checked + .box::after {
+        content: "";
+        position: absolute;
+        left: 4px; top: 1px;
+        width: 4px; height: 8px;
+        border: 2px solid #1f2329;
+        border-top: 0; border-left: 0;
+        transform: rotate(40deg);
+    }
+    .forget { color: var(--gray); }
+
+    .submit {
+        width: 100%;
+        height: 42px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--yellow);
+        color: #1f2329;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        cursor: pointer;
+        transition: .18s;
+        font-family: inherit;
+    }
+    .submit:hover { background: var(--yellow-deep); }
+    .submit:active { transform: translateY(1px); }
+
+    .demo {
+        margin-top: 18px;
+        background: var(--yellow-soft);
+        border-radius: 8px;
+        padding: 12px 14px;
+        font-size: 11.5px;
+        line-height: 1.9;
+        color: #6b5d25;
+    }
+    .demo b { color: #4d4216; font-weight: 600; }
+    .demo u { text-decoration: none; border-bottom: 1px solid #d8c67a; color: #4d4216; cursor: pointer; }
+
+    /* 用户端表单里的发送验证码 */
+    .code-row { display: flex; gap: 8px; margin-bottom: 17px; }
+    .code-row .field { flex: 1; margin-bottom: 0; }
+    .send {
+        height: 38px;
+        padding: 0 12px;
+        border: 1px solid #ffd100;
+        background: #fff;
+        color: #7a6400;
+        border-radius: 8px;
+        font-size: 12px;
+        cursor: pointer;
+        white-space: nowrap;
+        font-family: inherit;
+    }
+    .send:hover { background: #fffbea; }
+
+    /* ---------- 返回结果 ---------- */
+    details.result {
+        margin-top: 18px;
+        border-top: 1px dashed var(--line);
+        padding-top: 14px;
+    }
+    details.result > summary {
+        cursor: pointer;
+        font-size: 12px;
+        color: #71787f;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    details.result > summary::-webkit-details-marker { display: none; }
+    details.result > summary::before {
+        content: "›";
+        display: inline-block;
+        font-size: 15px;
+        color: #a1a8b0;
+        transition: .2s;
+    }
+    details[open] > summary::before { transform: rotate(90deg); }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+    .badge.ok { background: #e9f7ee; color: #167c3c; }
+    .badge.err { background: #fdeced; color: #c02a2a; }
+    .token {
+        margin-top: 10px;
+        font-size: 11px;
+        line-height: 1.6;
+        word-break: break-all;
+        background: #fafbfd;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 8px 10px;
+        color: #5c636b;
+        max-height: 68px;
+        overflow: auto;
+        font-family: Consolas, monospace;
+    }
+    pre {
+        margin-top: 8px;
+        background: #fafbfd;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 11px;
+        font-size: 11.5px;
+        line-height: 1.7;
+        color: #3f474f;
+        max-height: 230px;
+        overflow: auto;
+        font-family: Consolas, monospace;
+    }
+    .mini {
+        margin-top: 8px;
+        border: 1px solid var(--line);
+        background: #fff;
+        color: #5c636b;
+        border-radius: 7px;
+        padding: 7px 10px;
+        font-size: 11.5px;
+        cursor: pointer;
+        font-family: inherit;
+    }
+    .mini:hover { border-color: #ffd100; color: #1f2329; }
+
+    @media (max-width: 820px) {
+        .visual { display: none; }
+        .panel { align-items: flex-start; padding-top: 84px; }
+    }
+</style>
+</head>
+<body>
+    <aside class="visual" aria-hidden="true"></aside>
+
+    <main class="panel">
+        <div class="switch">
+            <button id="swAdmin" class="on" onclick="switchMode('admin')">管理端</button>
+            <button id="swUser" onclick="switchMode('user')">用户端</button>
+        </div>
+
+        <div class="form-wrap">
+            <h1 id="title">欢迎回来</h1>
+            <p class="sub" id="subtitle">登录后台管理端，账号 ID 与密码</p>
+
+            <!-- 管理端 -->
+            <form id="adminForm" onsubmit="adminLogin(event)">
+                <label for="username">登录账号</label>
+                <div class="field">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#7c848d" stroke-width="1.8">
+                        <circle cx="12" cy="8" r="3.6"></circle>
+                        <path d="M4.5 20c0-3.7 3.4-6 7.5-6s7.5 2.3 7.5 6"></path>
+                    </svg>
+                    <input id="username" value="admin" placeholder="请输入登录账号" autocomplete="username">
+                </div>
+
+                <label for="password">登录密码</label>
+                <div class="field">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#7c848d" stroke-width="1.8">
+                        <rect x="5" y="10.5" width="14" height="9.5" rx="2"></rect>
+                        <path d="M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9"></path>
+                    </svg>
+                    <input id="password" type="password" value="123456" placeholder="请输入登录密码" autocomplete="current-password">
+                    <button class="tail" type="button" id="togglePwd" onclick="togglePassword()">隐藏</button>
+                </div>
+
+                <div class="between">
+                    <label class="remember">
+                        <input type="checkbox" id="remember" checked>
+                        <span class="box"></span>
+                        记住账号
+                    </label>
+                    <span class="forget">忘记密码请联系管理员</span>
+                </div>
+
+                <button class="submit" type="submit">登 录</button>
+
+                <div class="demo">
+                    演示账号（密码都是 <b>123456</b>）：<br>
+                    <u onclick="fillAccount('admin')">admin</u> 超级管理员 · <u onclick="fillAccount('manager')">manager</u> 门店店长<br>
+                    <u onclick="fillAccount('disabled')">disabled</u> 已停用，用来验证登录的第三道关卡
+                </div>
+            </form>
+
+            <!-- 用户端 -->
+            <form id="userForm" style="display:none" onsubmit="userLogin(event)">
+                <label for="phone">手机号</label>
+                <div class="field">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#7c848d" stroke-width="1.8">
+                        <rect x="6" y="3" width="12" height="18" rx="2.6"></rect>
+                        <path d="M11 18.2h2"></path>
+                    </svg>
+                    <input id="phone" value="13800001111" placeholder="请输入手机号" autocomplete="tel">
+                </div>
+
+                <div class="code-row">
+                    <div class="field">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#7c848d" stroke-width="1.8">
+                            <rect x="3.5" y="6" width="17" height="12" rx="2"></rect>
+                            <path d="M4 7l8 6 8 5"></path>
+                        </svg>
+                        <input id="code" placeholder="6 位验证码">
+                    </div>
+                    <button class="send" type="button" onclick="sendCode()">发送验证码</button>
+                </div>
+
+                <div class="between">
+                    <label class="remember">
+                        <input type="checkbox" id="rememberUser" checked>
+                        <span class="box"></span>
+                        记住手机号
+                    </label>
+                    <span class="forget">验证码有效期 5 分钟</span>
+                </div>
+
+                <button class="submit" type="submit">登录 / 注册</button>
+
+                <div class="demo">
+                    验证码为 6 位随机数，打印在后端控制台，手动填入即可。<br>
+                    同一个手机号第一次是注册，第二次是登录。
+                </div>
+            </form>
+
+            <details class="result" id="resultBox">
+                <summary>接口返回结果 <span id="status" class="badge" style="display:none"></span></summary>
+                <div id="tokenBox" class="token" style="display:none"></div>
+                <pre id="output">等待操作……</pre>
+                <button class="mini" type="button" onclick="checkInfo()">用令牌查当前身份</button>
+            </details>
+        </div>
+    </main>
+
+<script>
+let mode = 'admin';
+let currentToken = '';
+const KEY_ADMIN = 'auth_demo_admin_username';
+const KEY_USER = 'auth_demo_user_phone';
+
+/* 初始化：恢复“记住账号” */
+(function init() {
+    const savedAdmin = localStorage.getItem(KEY_ADMIN);
+    if (savedAdmin) document.getElementById('username').value = savedAdmin;
+    const savedUser = localStorage.getItem(KEY_USER);
+    if (savedUser) document.getElementById('phone').value = savedUser;
+    if (!savedAdmin && !savedUser) return;
+    document.getElementById('remember').checked = !!savedAdmin;
+    document.getElementById('rememberUser').checked = !!savedUser;
+})();
+
+function switchMode(m) {
+    mode = m;
+    document.getElementById('swAdmin').classList.toggle('on', m === 'admin');
+    document.getElementById('swUser').classList.toggle('on', m === 'user');
+    document.getElementById('adminForm').style.display = m === 'admin' ? 'block' : 'none';
+    document.getElementById('userForm').style.display = m === 'user' ? 'block' : 'none';
+    document.getElementById('title').textContent = '欢迎回来';
+    document.getElementById('subtitle').textContent = m === 'admin'
+        ? '登录后台管理端，账号 ID 与密码'
+        : '手机号 + 验证码，新手机号自动注册';
+    currentToken = '';
+    setToken('');
+    document.getElementById('resultBox').open = false;
+    document.getElementById('output').textContent = '等待操作……';
+    document.getElementById('status').style.display = 'none';
+}
+
+function togglePassword() {
+    const input = document.getElementById('password');
+    const btn = document.getElementById('togglePwd');
+    const hidden = input.type === 'password';
+    input.type = hidden ? 'text' : 'password';
+    btn.textContent = hidden ? '显示' : '隐藏';
+}
+
+function fillAccount(name) {
+    document.getElementById('username').value = name;
+    document.getElementById('password').value = '123456';
+}
+
+function showStatus(ok, text) {
+    const s = document.getElementById('status');
+    s.style.display = 'inline-block';
+    s.className = 'badge ' + (ok ? 'ok' : 'err');
+    s.textContent = text;
+    document.getElementById('resultBox').open = true;
+}
+
+function show(data) {
+    document.getElementById('output').textContent =
+        typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+}
+
+function setToken(token) {
+    currentToken = token || '';
+    const box = document.getElementById('tokenBox');
+    box.style.display = currentToken ? 'block' : 'none';
+    box.textContent = currentToken ? 'token: ' + currentToken : '';
+}
+
+async function post(url, body) {
+    const opt = { method: 'POST', headers: { 'Content-Type': 'application/json' } };
+    if (body !== undefined) opt.body = JSON.stringify(body);
+    const res = await fetch(url, opt);
+    return await res.json();
+}
+
+async function adminLogin(e) {
+    e.preventDefault();
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    show('请求发送中……');
+    try {
+        const r = await post('/admin/login', { username, password });
+        show(r);
+        if (r.code === 1) {
+            setToken(r.data.token);
+            showStatus(true, '登录成功 · ' + r.data.name);
+            const remember = document.getElementById('remember').checked;
+            if (remember) localStorage.setItem(KEY_ADMIN, username);
+            else localStorage.removeItem(KEY_ADMIN);
+        } else {
+            setToken('');
+            showStatus(false, r.msg || '登录失败');
+        }
+    } catch (err) {
+        show({ error: String(err) });
+        showStatus(false, '请求失败：' + err.message);
+    }
+}
+
+async function sendCode() {
+    const phone = document.getElementById('phone').value.trim();
+    show('请求发送中……');
+    try {
+        const res = await fetch('/user/sendCode?phone=' + encodeURIComponent(phone), { method: 'POST' });
+        const r = await res.json();
+        show(r);
+        if (r.code === 1) {
+            document.getElementById('code').value = '';
+            showStatus(true, '验证码已发送，请看后端控制台');
+        } else {
+            showStatus(false, r.msg || '发送失败');
+        }
+    } catch (err) {
+        show({ error: String(err) });
+        showStatus(false, '请求失败：' + err.message);
+    }
+}
+
+async function userLogin(e) {
+    e.preventDefault();
+    const phone = document.getElementById('phone').value.trim();
+    const code = document.getElementById('code').value.trim();
+    show('请求发送中……');
+    try {
+        const r = await post('/user/login', { phone, code });
+        show(r);
+        if (r.code === 1) {
+            setToken(r.data.token);
+            showStatus(true, (r.data.isNewUser ? '新用户已注册 · ' : '登录成功 · ') + r.data.name);
+            const remember = document.getElementById('rememberUser').checked;
+            if (remember) localStorage.setItem(KEY_USER, phone);
+            else localStorage.removeItem(KEY_USER);
+        } else {
+            setToken('');
+            showStatus(false, r.msg || '登录失败');
+        }
+    } catch (err) {
+        show({ error: String(err) });
+        showStatus(false, '请求失败：' + err.message);
+    }
+}
+
+async function checkInfo() {
+    if (!currentToken) {
+        showStatus(false, '还没有令牌，请先登录');
+        return;
+    }
+    const url = mode === 'admin' ? '/admin/info' : '/user/info';
+    show('请求发送中……');
+    try {
+        const res = await fetch(url, { headers: { token: currentToken } });
+        const r = await res.json();
+        show(r);
+        if (r.code === 1) showStatus(true, '令牌有效，已识别身份');
+        else showStatus(false, r.msg || '令牌无效');
+    } catch (err) {
+        show({ error: String(err) });
+        showStatus(false, '请求失败：' + err.message);
+    }
+}
+</script>
+</body>
+</html>
