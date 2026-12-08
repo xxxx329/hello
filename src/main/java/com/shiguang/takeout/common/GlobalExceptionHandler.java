@@ -22,14 +22,14 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    /** 业务异常：直接把消息返回给前端 */
+    /** 业务异常：带上异常自身的状态码，把消息返回给前端 */
     @ExceptionHandler(BusinessException.class)
     public Result<Void> handleBusiness(BusinessException e) {
-        log.warn("业务异常: {}", e.getMessage());
-        return Result.error(e.getMessage());
+        log.warn("业务异常: code={}, {}", e.getCode(), e.getMessage());
+        return Result.error(e.getCode(), e.getMessage());
     }
 
-    /** 参数校验失败：取出第一条校验消息，比如「手机号格式不正确」 */
+    /** 参数校验失败：取出第一条校验消息，比如「手机号格式不正确」，统一归为 400 */
     @ExceptionHandler({MethodArgumentNotValidException.class, BindException.class})
     public Result<Void> handleValid(Exception e) {
         String msg = "参数校验失败";
@@ -38,20 +38,20 @@ public class GlobalExceptionHandler {
         } else if (e instanceof BindException ex && ex.getFieldError() != null) {
             msg = ex.getFieldError().getDefaultMessage();
         }
-        return Result.error(msg);
+        return Result.error(ResultCode.PARAM_ERROR, msg);
     }
 
     /** 唯一索引冲突：并发注册同一手机号时，第二条 insert 会走到这里 */
     @ExceptionHandler(DuplicateKeyException.class)
     public Result<Void> handleDuplicate(DuplicateKeyException e) {
         log.warn("唯一约束冲突: {}", e.getMessage());
-        return Result.error("该手机号已注册，请直接登录");
+        return Result.error(ResultCode.BUSINESS_ERROR, "该手机号已注册，请直接登录");
     }
 
     /** 兜底：任何没预料到的异常 */
     @ExceptionHandler(Exception.class)
     public Result<Void> handleOther(Exception e) {
         log.error("系统异常", e);
-        return Result.error("服务器开小差了：" + e.getMessage());
+        return Result.error(ResultCode.BUSINESS_ERROR, "服务器开小差了：" + e.getMessage());
     }
 }
